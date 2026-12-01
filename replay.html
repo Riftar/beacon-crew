@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Inspect bot decisions and replay a fictional beacon-control match offline.">
+<link rel="icon" href="data:,">
+<title>Beacon Crew</title>
+<style>
+/* Hallmark · shape: app screen · theme: custom · screen: arena replay and decision inspector · v2.0.0 */
+/* The map locates each bot. The adjacent inspector shows the actual utility scores for its turn. */
+:root {
+  color-scheme: dark;
+  --paper: #141d27; --surface: #1d2936; --soft: #263646; --tile: #2a3947;
+  --wall: #101922; --line: #3a4b59; --ink: #edf4f5; --muted: #b0c1cb;
+  --amber: #f3ba68; --amber-ink: #2f2011; --amber-wash: #5b4832;
+  --blue: #88cce9; --blue-ink: #142c3d; --blue-wash: #2e5064;
+  --focus: #ade5c0; --green-ink: #192e25; --pad: #263745;
+  --font: system-ui, -apple-system, sans-serif; --number: ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.48 var(--font); }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-weight: 690; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+h1 { font-size: 34px; letter-spacing: -.045em; line-height: 1.1; }
+h2 { font-size: 18px; letter-spacing: -.02em; }
+p { color: var(--muted); }
+.wrap { width: min(1140px, calc(100% - 48px)); margin-inline: auto; }
+header { border-bottom: 1px solid var(--line); }
+.heading { min-height: 108px; display: flex; justify-content: space-between; gap: 12px; align-items: center; padding-block: 16px; }
+.heading p { margin-top: 4px; }
+.score { display: flex; gap: 8px; }
+.team-score { display: grid; grid-template-columns: auto auto; gap: 8px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.team-score span { font-size: 13px; }
+.team-score strong { min-width: 2ch; font: 700 24px/1 var(--number); text-align: end; }
+.amber { --team: var(--amber); --team-ink: var(--amber-ink); --team-wash: var(--amber-wash); }
+.blue { --team: var(--blue); --team-ink: var(--blue-ink); --team-wash: var(--blue-wash); }
+.team-score span, .team-score strong { color: var(--team); }
+.layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(240px, .8fr); gap: 16px; padding-block: 20px 32px; align-items: start; }
+.panel { min-width: 0; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 16px; }
+.panel-head p { font: 13px var(--number); }
+.arena { margin: 0 16px; border: 1px solid var(--line); display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.cell { min-width: 0; display: grid; align-items: center; justify-items: center; aspect-ratio: 1; background: var(--tile); position: relative; }
+.cell.wall { background: var(--wall); }
+.cell.pad { background: var(--pad); box-shadow: inset 0 0 0 2px var(--team-wash); }
+.cell.pad::before { content: "+"; color: var(--team); font: 600 clamp(8px, 1.6vw, 18px)/1 var(--number); }
+.cell.beacon::before, .swatch.beacon { content: ""; width: 45%; height: 45%; transform: rotate(45deg); border: 2px solid var(--team, var(--focus)); border-radius: 2px; }
+.cell.selected::after { position: absolute; inset: 2px; border: 1px solid var(--ink); border-radius: 5px; content: ""; pointer-events: none; }
+.token, .swatch.team { background: var(--team); color: var(--team-ink); border-radius: 50%; }
+.token { position: absolute; display: grid; place-items: center; width: 64%; height: 64%; font: 730 clamp(7px, 1.4vw, 14px)/1 var(--number); }
+.cell.pad .token { width: 57%; height: 57%; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); padding: 12px 16px; font-size: 13px; }
+.legend span { display: inline-flex; gap: 8px; align-items: center; }
+.legend .swatch { display: inline-block; width: 12px; height: 12px; }
+.swatch.pad { color: var(--blue); border: 1px solid var(--line); text-align: center; font: 11px/10px var(--number); border-radius: 2px; }
+.transport { border-top: 1px solid var(--line); padding: 12px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+button { color: var(--ink); background: transparent; font: 650 14px/1.2 var(--font); cursor: pointer; padding: 0 12px; min-height: 40px; border: 1px solid var(--line); border-radius: 6px; }
+button:hover:not(:disabled) { background: var(--soft); border-color: var(--muted); }
+button:active:not(:disabled) { background: var(--wall); border-color: var(--focus); }
+button:disabled { color: var(--muted); background: var(--wall); cursor: default; }
+button.primary { background: var(--focus); border-color: var(--focus); color: var(--green-ink); min-width: 74px; }
+button.primary:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+input[type="range"] { flex: 1 1 74px; width: 74px; accent-color: var(--focus); min-height: 40px; }
+#turn { color: var(--muted); font: 13px var(--number); }
+.roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 16px 16px; gap: 8px; }
+.roster button { border-color: var(--line); color: var(--team); }
+.roster button[aria-pressed="true"] { background: var(--team-wash); border-color: var(--team); }
+.detail { padding: 0 16px 16px; }
+.detail h3 { font-size: 17px; color: var(--team, var(--ink)); }
+.detail p { font-size: 13px; }
+.energy { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0 12px; color: var(--muted); font-size: 13px; }
+meter { width: 104px; height: 10px; accent-color: var(--focus); }
+.choice { border-top: 1px solid var(--line); padding-top: 12px; }
+.choice > strong { font-size: 15px; display: block; margin-bottom: 4px; }
+.choice p + p { margin-top: 4px; }
+.options { list-style: none; margin: 8px 0 0; padding: 0; }
+.options li { display: flex; gap: 8px; justify-content: space-between; border-top: 1px solid var(--line); padding-block: 8px; font-size: 13px; }
+.options li:first-child { color: var(--focus); }
+.options data { font-family: var(--number); }
+.noscript { padding: 16px; }
+@media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .wrap { width: calc(100% - 24px); } h1 { font-size: 28px; } .heading { align-items: start; flex-direction: column; } .team-score strong { font-size: 19px; } .arena { margin-inline: 8px; } #turn { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<header><div class="wrap heading"><div><h1>Beacon Crew</h1><p>Replay a beacon match and inspect each bot’s decisions.</p></div><div class="score" aria-label="Match score"><div class="team-score amber"><span>Amber</span><strong id="amber">0</strong></div><div class="team-score blue"><span>Blue</span><strong id="blue">0</strong></div></div></div></header>
+<main class="wrap layout">
+  <section class="panel" aria-labelledby="arena-title">
+    <div class="panel-head"><h2 id="arena-title">Beacon arena</h2><p id="seed"></p></div>
+    <div class="arena" id="arena" role="img" aria-label="Arena loading"></div>
+    <div class="legend" aria-label="Arena symbols"><span><i class="swatch beacon" aria-hidden="true"></i> Beacon</span><span><i class="swatch pad" aria-hidden="true">+</i> Recharge pad</span><span><i class="swatch team amber" aria-hidden="true"></i> Amber bot</span><span><i class="swatch team blue" aria-hidden="true"></i> Blue bot</span></div>
+    <div class="transport" aria-label="Replay controls">
+      <button type="button" id="restart">Restart</button>
+      <button type="button" id="play" class="primary" aria-pressed="false">Play</button>
+      <button type="button" id="next">Step</button>
+      <input type="range" id="timeline" min="0" value="0" aria-label="Replay turn">
+      <output id="turn" for="timeline"></output>
+    </div>
+  </section>
+  <section class="panel inspector" aria-labelledby="inspector-title">
+    <div class="panel-head"><h2 id="inspector-title">Decision inspector</h2></div>
+    <div id="roster" class="roster" aria-label="Choose a bot"></div>
+    <div class="detail">
+      <h3 id="bot"></h3>
+      <label class="energy" for="energy"><span id="energy-text"></span><meter id="energy" min="0" value="0"></meter></label>
+      <div class="choice">
+        <strong id="choice"></strong>
+        <p id="why"></p><p id="outcome"></p>
+        <ul id="options" class="options" aria-label="Candidate actions by utility score"></ul>
+      </div>
+    </div>
+  </section>
+  <noscript class="noscript">Enable JavaScript to step through the match.</noscript>
+</main>
+<script id="run-data" type="application/json">__RUN_DATA__</script>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const run = JSON.parse($("run-data").textContent);
+const arena = $("arena");
+const timeline = $("timeline");
+const play = $("play");
+const cells = new Map();
+const roster = new Map();
+let index = 0;
+let timer = null;
+const debut = run.frames.find(frame => frame.bots.some(bot => bot.decision?.choice.action === "Support"));
+let selected = debut?.bots.find(bot => bot.decision.choice.action === "Support").id ?? run.frames[0].bots[0].id;
+
+run.map.forEach((row, y) => [...row].forEach((tile, x) => {
+  const cell = document.createElement("span");
+  cell.className = "cell";
+  cell.setAttribute("aria-hidden", "true");
+  if (tile === "#") cell.classList.add("wall");
+  if (tile === "*") cell.classList.add("beacon");
+  if (tile === "A" || tile === "B") cell.classList.add("pad", tile === "A" ? "amber" : "blue");
+  cell.dataset.terrain = tile;
+  cells.set(x + "," + y, cell);
+  arena.append(cell);
+}));
+
+for (const bot of run.frames[0].bots) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = bot.team;
+  button.textContent = bot.id;
+  button.setAttribute("aria-label", bot.id + " " + bot.role);
+  button.addEventListener("click", () => { selected = bot.id; draw(index); });
+  $("roster").append(button);
+  roster.set(bot.id, button);
+}
+$("seed").textContent = "Seed " + run.seed;
+$("energy").max = run.max_energy;
+timeline.max = run.turns;
+
+function inspect(bot) {
+  $("bot").className = bot.team;
+  $("bot").textContent = bot.id + " " + bot.role;
+  $("energy").value = bot.energy;
+  $("energy-text").textContent = "Energy " + bot.energy + " / " + run.max_energy;
+  const decision = bot.decision;
+  $("choice").textContent = decision?.choice.action || "Ready";
+  $("why").textContent = decision?.choice.reason || "Step to see this bot’s first decision.";
+  $("outcome").textContent = decision?.outcome || "";
+  $("options").replaceChildren(...(decision?.options || []).map(option => {
+    const line = document.createElement("li");
+    line.append(option.action + " (" + (option.target[0] + 1) + ", " + (option.target[1] + 1) + ")");
+    const score = document.createElement("data");
+    score.value = option.score;
+    score.textContent = option.score;
+    line.append(score);
+    return line;
+  }));
+}
+
+function draw(position) {
+  index = position;
+  const frame = run.frames[index];
+  timeline.value = index;
+  $("turn").value = index === run.turns
+    ? (run.winner === null ? "Match tied" : (run.winner === "amber" ? "Amber wins" : "Blue wins"))
+      + " / Turn " + index
+    : "Turn " + index + " / " + run.turns;
+  $("amber").textContent = frame.score.amber;
+  $("blue").textContent = frame.score.blue;
+  $("next").disabled = index === run.turns;
+  arena.setAttribute("aria-label", "Beacon arena, turn " + index + ". Amber " + frame.score.amber + ", Blue " + frame.score.blue + ".");
+  for (const cell of cells.values()) {
+    if (cell.dataset.terrain === "*") cell.classList.remove("amber", "blue");
+    cell.classList.remove("selected");
+    cell.removeAttribute("title");
+    cell.replaceChildren();
+  }
+  for (const [x, y, owner] of frame.beacons) {
+    if (owner) cells.get(x + "," + y).classList.add(owner);
+  }
+  for (const bot of frame.bots) {
+    const cell = cells.get(bot.x + "," + bot.y);
+    const token = document.createElement("span");
+    token.className = "token " + bot.team;
+    token.textContent = bot.id.at(-1);
+    cell.append(token);
+    cell.title = bot.id + " " + bot.role + ", " + (bot.decision?.choice.action || "ready");
+    const active = bot.id === selected;
+    if (active) {
+      cell.classList.add("selected");
+      inspect(bot);
+    }
+    roster.get(bot.id).setAttribute("aria-pressed", String(active));
+  }
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  play.textContent = "Play";
+  play.setAttribute("aria-pressed", "false");
+}
+
+play.addEventListener("click", () => {
+  if (timer !== null) { stop(); return; }
+  if (index === run.turns) draw(0);
+  play.textContent = "Pause";
+  play.setAttribute("aria-pressed", "true");
+  timer = setInterval(() => {
+    draw(index + 1);
+    if (index === run.turns) stop();
+  }, 400);
+});
+$("restart").addEventListener("click", () => { stop(); draw(0); });
+$("next").addEventListener("click", () => { stop(); draw(index + 1); });
+timeline.addEventListener("input", () => { stop(); draw(timeline.valueAsNumber); });
+draw(debut?.turn ?? Math.min(1, run.turns));
+</script>
+</body>
+</html>
