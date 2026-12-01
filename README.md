@@ -19,6 +19,24 @@ timeline slider to move through the match. Select a bot in the inspector to
 see its chosen action, all available scores, and the outcome of its move.
 Each option lists target coordinates as one-based column and row.
 
+## Sprite atlas
+
+The [generated PNG](assets/sprites/beacon-crew-sprites.png) and
+[frame map](assets/sprites/beacon-crew-sprites.json) provide art for the
+Amber and Blue runners, keepers, and links, both recharge pads, all three
+beacon ownership states, and the arena wall. The transparent atlas is
+384 × 288 pixels with a 4 × 3 grid of 96 × 96 frames. Frame rectangles
+are in atlas pixels. Content bounds and the shared pivot (48, 84) are
+relative to each frame.
+
+The [Runner hover atlas](assets/sprites/beacon-runner-hover.png) adds four
+poses per team in 96 × 96 cells. Its [animation manifest](assets/sprites/beacon-runner-hover.json)
+specifies a 480 ms repeating clip and the same frame-relative pivot as
+the static atlas. The vertical lift is baked into the frames.
+
+The atlases are bundled for future use. The current replay uses its
+original board tokens.
+
 ## Match rules
 
 Amber and Blue have three bots each. Each beacon earns one point per turn

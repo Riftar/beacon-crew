@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "image": "beacon-crew-sprites.png",
+  "width": 384,
+  "height": 288,
+  "tile_size": 96,
+  "pivot": {
+    "x": 48,
+    "y": 84
+  },
+  "frames": {
+    "amber-runner": {
+      "x": 0,
+      "y": 0,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 11,
+        "y": 24,
+        "width": 74,
+        "height": 60
+      }
+    },
+    "amber-keeper": {
+      "x": 96,
+      "y": 0,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 8,
+        "y": 11,
+        "width": 80,
+        "height": 73
+      }
+    },
+    "amber-link": {
+      "x": 192,
+      "y": 0,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 15,
+        "y": 10,
+        "width": 65,
+        "height": 74
+      }
+    },
+    "amber-recharge": {
+      "x": 288,
+      "y": 0,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 7,
+        "y": 25,
+        "width": 82,
+        "height": 59
+      }
+    },
+    "blue-runner": {
+      "x": 0,
+      "y": 96,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 11,
+        "y": 24,
+        "width": 74,
+        "height": 60
+      }
+    },
+    "blue-keeper": {
+      "x": 96,
+      "y": 96,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 8,
+        "y": 10,
+        "width": 81,
+        "height": 74
+      }
+    },
+    "blue-link": {
+      "x": 192,
+      "y": 96,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 15,
+        "y": 10,
+        "width": 66,
+        "height": 75
+      }
+    },
+    "blue-recharge": {
+      "x": 288,
+      "y": 96,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 7,
+        "y": 25,
+        "width": 82,
+        "height": 60
+      }
+    },
+    "beacon-neutral": {
+      "x": 0,
+      "y": 192,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 23,
+        "y": 9,
+        "width": 50,
+        "height": 75
+      }
+    },
+    "beacon-amber": {
+      "x": 96,
+      "y": 192,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 23,
+        "y": 9,
+        "width": 50,
+        "height": 75
+      }
+    },
+    "beacon-blue": {
+      "x": 192,
+      "y": 192,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 23,
+        "y": 9,
+        "width": 50,
+        "height": 75
+      }
+    },
+    "wall": {
+      "x": 288,
+      "y": 192,
+      "width": 96,
+      "height": 96,
+      "content_bounds": {
+        "x": 9,
+        "y": 30,
+        "width": 79,
+        "height": 55
+      }
+    }
+  }
+}

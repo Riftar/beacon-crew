@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "image": "beacon-runner-hover.png",
+  "width": 384,
+  "height": 192,
+  "tile_size": 96,
+  "pivot": {
+    "x": 48,
+    "y": 84
+  },
+  "frames": {
+    "amber-runner-idle": {
+      "x": 0,
+      "y": 0,
+      "width": 96,
+      "height": 96
+    },
+    "amber-runner-rise": {
+      "x": 96,
+      "y": 0,
+      "width": 96,
+      "height": 96
+    },
+    "amber-runner-apex": {
+      "x": 192,
+      "y": 0,
+      "width": 96,
+      "height": 96
+    },
+    "amber-runner-settle": {
+      "x": 288,
+      "y": 0,
+      "width": 96,
+      "height": 96
+    },
+    "blue-runner-idle": {
+      "x": 0,
+      "y": 96,
+      "width": 96,
+      "height": 96
+    },
+    "blue-runner-rise": {
+      "x": 96,
+      "y": 96,
+      "width": 96,
+      "height": 96
+    },
+    "blue-runner-apex": {
+      "x": 192,
+      "y": 96,
+      "width": 96,
+      "height": 96
+    },
+    "blue-runner-settle": {
+      "x": 288,
+      "y": 96,
+      "width": 96,
+      "height": 96
+    }
+  },
+  "animations": {
+    "amber": {
+      "hover": {
+        "loop": true,
+        "frames": [
+          {
+            "frame": "amber-runner-idle",
+            "duration_ms": 130
+          },
+          {
+            "frame": "amber-runner-rise",
+            "duration_ms": 100
+          },
+          {
+            "frame": "amber-runner-apex",
+            "duration_ms": 150
+          },
+          {
+            "frame": "amber-runner-settle",
+            "duration_ms": 100
+          }
+        ]
+      }
+    },
+    "blue": {
+      "hover": {
+        "loop": true,
+        "frames": [
+          {
+            "frame": "blue-runner-idle",
+            "duration_ms": 130
+          },
+          {
+            "frame": "blue-runner-rise",
+            "duration_ms": 100
+          },
+          {
+            "frame": "blue-runner-apex",
+            "duration_ms": 150
+          },
+          {
+            "frame": "blue-runner-settle",
+            "duration_ms": 100
+          }
+        ]
+      }
+    }
+  }
+}
